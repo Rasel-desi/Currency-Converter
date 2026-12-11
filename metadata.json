@@ -1,0 +1,6 @@
+{
+  "name": "কারেন্সি কনভার্টার",
+  "description": "বাংলাদেশি টাকা (BDT) থেকে ভারতীয় রুপি (INR) এবং ভারতীয় রুপি থেকে বাংলাদেশি টাকা হিসাব করার সহজ কনভার্টার অ্যাপ।",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

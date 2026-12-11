@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title> কারেন্সি কনভার্টার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f3f6f4; --surface:#ffffff; --ink:#14231c; --muted:#5c6b63; --line:#d9e2dc;
+  --bd:#0b7a4b; --bd-soft:#e0f3e9; --in:#d9741a; --in-soft:#fdeedd; --focus:#1a56db;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1713; --surface:#18231d; --ink:#e8f1ec; --muted:#93a59a; --line:#2a3a32;
+    --bd:#3ecf8e; --bd-soft:#16352a; --in:#f0a04b; --in-soft:#3a2a17; --focus:#7aa7ff;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1713; --surface:#18231d; --ink:#e8f1ec; --muted:#93a59a; --line:#2a3a32;
+  --bd:#3ecf8e; --bd-soft:#16352a; --in:#f0a04b; --in-soft:#3a2a17; --focus:#7aa7ff;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;
+  line-height:1.5; -webkit-text-size-adjust:100%;
+}
+main{max-width:480px; margin:0 auto; padding:20px 16px 40px}
+h1{font-size:1.35rem; font-weight:700; margin:4px 0 18px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px}
+.card h2{font-size:1rem; font-weight:600; margin:0 0 12px}
+
+/* rate */
+.rate-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:1.05rem; font-weight:500}
+.rate-row .fixed{white-space:nowrap}
+.rate-row input{
+  width:6.5rem; font:inherit; font-weight:700; font-size:1.3rem; text-align:center;
+  padding:8px 10px; border:2px solid var(--in); border-radius:10px; background:var(--in-soft); color:var(--ink);
+}
+.btn{
+  font:inherit; font-weight:600; border:0; border-radius:10px; padding:10px 16px; cursor:pointer;
+  background:var(--bd); color:#fff; margin-top:12px; width:100%;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#06210f}}
+:root[data-theme="dark"] .btn{color:#06210f}
+.btn:active{transform:scale(.98)}
+.meta{color:var(--muted); font-size:.88rem; margin-top:10px}
+.status{color:var(--bd); font-weight:600; min-height:1.4em; margin-top:6px; font-size:.92rem}
+
+/* converter */
+.field{display:block; border-radius:14px; padding:12px 14px; border:2px solid transparent}
+.field.bdt{background:var(--bd-soft)}
+.field.inr{background:var(--in-soft)}
+.field span{display:block; font-size:.9rem; font-weight:600; color:var(--muted)}
+.field input{
+  width:100%; border:0; background:transparent; color:var(--ink);
+  font:inherit; font-size:1.9rem; font-weight:700; padding:2px 0; outline:0; min-width:0;
+}
+.field:focus-within{border-color:var(--focus)}
+.mid{display:flex; align-items:center; justify-content:center; padding:6px 0; color:var(--muted); font-size:.85rem}
+
+/* table */
+table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+th,td{padding:9px 4px; text-align:right; border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.85rem; color:var(--muted); font-weight:600}
+tr:last-child td{border-bottom:0}
+td{font-weight:500}
+.wrap{overflow-x:auto}
+:focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>কারেন্সি কনভার্টার</h1>
+
+  <section class="card" aria-labelledby="rate-h">
+    <h2 id="rate-h">আজকের রেট</h2>
+    <div class="rate-row">
+      <span class="fixed">১০০ টাকা =</span>
+      <input id="rate" type="text" inputmode="decimal" autocomplete="off" aria-label="১০০ টাকার বিনিময়ে কত রুপি">
+      <span class="fixed">রুপি</span>
+    </div>
+    <button class="btn" id="save" type="button">রেট সেভ করুন</button>
+    <div class="status" id="status" role="status"></div>
+    <div class="meta" id="updated"></div>
+    <div class="meta" id="unit"></div>
+  </section>
+
+  <section class="card" aria-labelledby="conv-h">
+    <h2 id="conv-h">হিসাব করুন</h2>
+    <label class="field bdt">
+      <span>বাংলাদেশি টাকা (BDT)</span>
+      <input id="bdt" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+    </label>
+    <div class="mid">উপরে বা নিচে যেকোনো ঘরে লিখুন</div>
+    <label class="field inr">
+      <span>ভারতীয় রুপি (INR)</span>
+      <input id="inr" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+    </label>
+  </section>
+
+  <section class="card" aria-labelledby="tab-h">
+    <h2 id="tab-h">দ্রুত হিসাব</h2>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>টাকা</th><th>রুপি</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var KEY = "bdt_inr_rate_v1";
+  var DEFAULT_RATE = 79;
+  var rate = DEFAULT_RATE;
+  var updatedAt = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var rateEl = $("rate"), bdtEl = $("bdt"), inrEl = $("inr");
+
+  var BN = "০১২৩৪৫৬৭৮৯";
+  function toEn(s){
+    return String(s).replace(/[০-৯]/g, function(d){ return BN.indexOf(d); })
+                    .replace(/[,\u066B\u060C]/g, "").replace(/\s+/g, "");
+  }
+  function parse(s){
+    var n = parseFloat(toEn(s));
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, max){
+    return n.toLocaleString("en-US", {maximumFractionDigits: max === undefined ? 2 : max});
+  }
+  function bnNum(n, max){
+    return fmt(n, max).replace(/[0-9]/g, function(d){ return BN[d]; });
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var o = JSON.parse(raw);
+        if(o && o.rate > 0){ rate = o.rate; updatedAt = o.updatedAt || null; }
+      }
+    }catch(e){}
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify({rate: rate, updatedAt: updatedAt})); }catch(e){}
+  }
+
+  function renderMeta(){
+    $("updated").textContent = updatedAt
+      ? "সর্বশেষ আপডেট: " + new Date(updatedAt).toLocaleString("bn-BD", {dateStyle:"medium", timeStyle:"short"})
+      : "ডিফল্ট রেট ব্যবহার হচ্ছে। আজকের রেট লিখে সেভ করুন।";
+    $("unit").textContent = "১ টাকা = " + bnNum(rate / 100, 4) + " রুপি  |  ১ রুপি = " + bnNum(100 / rate, 4) + " টাকা";
+  }
+
+  function renderRows(){
+    var amounts = [100, 500, 1000, 5000, 10000, 50000];
+    $("rows").innerHTML = amounts.map(function(a){
+      return "<tr><td>" + fmt(a, 0) + "</td><td>" + fmt(a * rate / 100) + "</td></tr>";
+    }).join("");
+  }
+
+  function fromBdt(){
+    var v = parse(bdtEl.value);
+    inrEl.value = isNaN(v) ? "" : fmt(v * rate / 100).replace(/,/g, "");
+  }
+  function fromInr(){
+    var v = parse(inrEl.value);
+    bdtEl.value = isNaN(v) ? "" : fmt(v * 100 / rate).replace(/,/g, "");
+  }
+
+  function saveRate(){
+    var v = parse(rateEl.value);
+    var st = $("status");
+    if(isNaN(v) || v <= 0){
+      st.style.color = "#c0392b";
+      st.textContent = "সঠিক রেট লিখুন (যেমন: 79 বা ৭৯.৫)";
+      return;
+    }
+    rate = v;
+    updatedAt = new Date().toISOString();
+    save();
+    rateEl.value = String(rate);
+    st.style.color = "";
+    st.textContent = "রেট সেভ হয়েছে";
+    renderMeta(); renderRows();
+    if(document.activeElement === inrEl) fromInr(); else fromBdt();
+  }
+
+  load();
+  rateEl.value = String(rate);
+  renderMeta(); renderRows();
+
+  bdtEl.addEventListener("input", fromBdt);
+  inrEl.addEventListener("input", fromInr);
+  $("save").addEventListener("click", saveRate);
+  rateEl.addEventListener("keydown", function(e){ if(e.key === "Enter") saveRate(); });
+  rateEl.addEventListener("input", function(){ $("status").textContent = ""; });
+})();
+</script>
+</body>
+</html>
